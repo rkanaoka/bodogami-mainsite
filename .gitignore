@@ -7,3 +7,6 @@ public/uploads/*
 !public/uploads/seed/
 !public/uploads/wp/
 tmp/
+.env.prod
+.deploy.env
+backups/

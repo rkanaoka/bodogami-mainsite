@@ -1,0 +1,26 @@
+# Opcional: conecta o app à rede do proxy reverso que já atende os outros projetos da VPS.
+# O Makefile inclui este arquivo automaticamente quando PROXY_NETWORK está definido no .env.prod.
+#  - Traefik: usa os labels abaixo (ajuste TRAEFIK_ENTRYPOINT / TRAEFIK_CERTRESOLVER).
+#  - nginx-proxy + acme-companion: usa VIRTUAL_HOST / LETSENCRYPT_HOST.
+#  - Nginx Proxy Manager / Caddy em container: aponte para http://bodogami-app-1:3000.
+services:
+  app:
+    networks:
+      - internal
+      - proxy
+    environment:
+      VIRTUAL_HOST: ${DOMAIN}
+      VIRTUAL_PORT: 3000
+      LETSENCRYPT_HOST: ${DOMAIN}
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=${PROXY_NETWORK}
+      - traefik.http.routers.bodogami.rule=Host(`${DOMAIN}`) || Host(`${DOMAIN_ALIAS:-bodogami.com.br}`)
+      - traefik.http.routers.bodogami.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}
+      - traefik.http.routers.bodogami.tls.certresolver=${TRAEFIK_CERTRESOLVER:-letsencrypt}
+      - traefik.http.services.bodogami.loadbalancer.server.port=3000
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK}
+    external: true

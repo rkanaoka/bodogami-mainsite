@@ -48,6 +48,54 @@ Comandos úteis:
 | `npm run admin:create -- "Nome" email [senha]` | Cria usuário ou redefine a senha |
 | `npm run import:wp` | Reimporta posts/páginas do WordPress (precisa das devDependencies) |
 
+## Publicar em VPS com Docker (Makefile)
+
+Cada projeto da VPS fica isolado: este sobe como o projeto Compose `bodogami`, com **MySQL próprio** (sem porta exposta) e o app publicado só em `127.0.0.1:APP_PORT`, para o proxy reverso que já atende os outros sites.
+
+### Primeira instalação (na VPS)
+```bash
+git clone https://github.com/rkanaoka/bodogami-mainsite.git /opt/bodogami-site
+cd /opt/bodogami-site
+make env                 # gera .env.prod com senhas aleatórias
+nano .env.prod           # revise DOMAIN, BASE_URL, APP_PORT (porta livre) e PROXY_NETWORK
+make init                # build + sobe + tabelas + conteúdo inicial
+make admin NAME="Rafael Kanaoka" EMAIL=seu-email@bodogami.com.br
+```
+
+### Ligar ao proxy reverso
+- **Proxy em container (Traefik, nginx-proxy, Nginx Proxy Manager):** coloque o nome da rede dele em `PROXY_NETWORK` (veja `docker network ls`) e rode `make up`. O `docker-compose.proxy.yml` já traz os labels do Traefik e as variáveis do nginx-proxy. No NPM, aponte o host para `http://bodogami-app-1:3000`.
+- **Nginx/Caddy instalado direto na VPS:** deixe `PROXY_NETWORK` vazio e encaminhe o domínio para `http://127.0.0.1:APP_PORT`. Exemplo Nginx:
+  ```nginx
+  server {
+    server_name www.bodogami.com.br bodogami.com.br;
+    client_max_body_size 10m;
+    location / {
+      proxy_pass http://127.0.0.1:3010;
+      proxy_set_header Host $host;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+    }
+  }
+  ```
+  Ative o HTTPS (ex.: `certbot --nginx`). O login do painel exige HTTPS em produção.
+
+### Dia a dia
+| Comando | Onde | O que faz |
+|---|---|---|
+| `make deploy` | sua máquina | SSH na VPS → `git pull` → `make release` |
+| `make release` | VPS | backup → build → sobe → migra → verifica |
+| `make up` / `make down` / `make restart` | VPS | sobe / derruba (dados preservados) / reinicia o app |
+| `make logs` / `make ps` / `make status` | VPS | logs, containers, teste de resposta |
+| `make backup` / `make restore FILE=…` | VPS | banco + uploads em `backups/` (guarda 14) |
+| `make shell` / `make db-shell` | VPS | terminal no app / cliente MySQL |
+
+Para o `make deploy`, crie um `.deploy.env` (fora do Git) na sua máquina:
+```
+DEPLOY_HOST=root@IP-DA-VPS
+DEPLOY_PATH=/opt/bodogami-site
+DEPLOY_BRANCH=main
+```
+
 ## Publicar na HostGator (cPanel)
 
 > **Importante:** o site precisa de suporte a **Node.js** na hospedagem. No cPanel, procure o ícone **"Setup Node.js App"** (ou "Node.js Selector"). Se ele não aparecer no seu plano, peça à HostGator para habilitar ou migre para um plano que suporte Node.js (ex.: VPS). Hospedagem só com PHP não roda este site.
