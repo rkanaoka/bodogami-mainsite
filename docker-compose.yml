@@ -30,15 +30,10 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=infra_default"
-      - "traefik.http.routers.bodogami-mainsite.rule=Host(`www.bodogami.com.br`) || Host(`bodogami.com.br`)"
+      - "traefik.http.routers.bodogami-mainsite.rule=Host(`site.bodogami.tech`)"
       - "traefik.http.routers.bodogami-mainsite.entrypoints=websecure"
       - "traefik.http.routers.bodogami-mainsite.tls.certresolver=letsencrypt"
       - "traefik.http.services.bodogami-mainsite.loadbalancer.server.port=3000"
-      # Nome do middleware precisa ser único na VPS (o rascunhos já usa "redirect-www")
-      - "traefik.http.middlewares.bodogami-mainsite-redirect-www.redirectregex.regex=^https://bodogami\\.com\\.br/(.*)"
-      - "traefik.http.middlewares.bodogami-mainsite-redirect-www.redirectregex.replacement=https://www.bodogami.com.br/$$1"
-      - "traefik.http.middlewares.bodogami-mainsite-redirect-www.redirectregex.permanent=true"
-      - "traefik.http.routers.bodogami-mainsite.middlewares=bodogami-mainsite-redirect-www"
 
     networks:
       - internal

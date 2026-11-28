@@ -50,7 +50,7 @@ Comandos úteis:
 
 ## Publicar em VPS com Docker (Makefile)
 
-Mesmo padrão dos outros projetos da VPS (`bodogami-trivia`, `rascunhos`): o site fica atrás do **Traefik** da stack `infra`, na rede externa `infra_default` (HTTPS via Let's Encrypt, `bodogami.com.br` redireciona para `www`). A diferença é que este projeto sobe um **MySQL próprio** (`bodogami-mainsite-db`, sem porta exposta); dados e uploads ficam em volumes Docker.
+Mesmo padrão dos outros projetos da VPS (`bodogami-trivia`, `rascunhos`): o site fica atrás do **Traefik** da stack `infra`, na rede externa `infra_default` (HTTPS via Let's Encrypt), no subdomínio `site.bodogami.tech`. A diferença é que este projeto sobe um **MySQL próprio** (`bodogami-mainsite-db`, sem porta exposta); dados e uploads ficam em volumes Docker.
 
 ### Primeira instalação (na VPS)
 ```bash
@@ -62,7 +62,7 @@ make init                # build + sobe + tabelas + conteúdo inicial
 make admin NAME="Rafael Kanaoka" EMAIL=seu-email@bodogami.com.br
 ```
 
-Aponte o DNS de `bodogami.com.br` e `www.bodogami.com.br` para a VPS; o Traefik emite o certificado sozinho.
+Crie no DNS de `bodogami.tech` um registro A `site` apontando para o IP da VPS (como `trivia`); o Traefik emite o certificado sozinho.
 
 ### Dia a dia (na VPS, dentro da pasta do projeto)
 | Comando | O que faz |

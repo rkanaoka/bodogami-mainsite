@@ -1,5 +1,5 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# bodogami-mainsite (bodogami.com.br) — Makefile (produção / VPS)
+# bodogami-mainsite (site.bodogami.tech) — Makefile (produção / VPS)
 #
 # Opera sobre o docker-compose.yml da raiz (site + MySQL próprio), que já
 # assume que existe uma stack "infra" rodando o Traefik na rede externa
@@ -16,6 +16,7 @@ COMPOSE = docker compose
 SITE    = $(COMPOSE) exec -T bodogami-mainsite
 DB      = $(COMPOSE) exec -T bodogami-mainsite-db sh -c
 MYSQL   = mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE"
+UPLOADS_VOLUME = bodogami-mainsite_uploads
 
 BACKUP_DIR   ?= backups
 KEEP_BACKUPS ?= 14
@@ -31,7 +32,7 @@ localenv = $(strip $(subst ",,$(subst ',,$(shell grep -E '^$(1) *=' $(LOCAL_ENV)
 ## ── Help ─────────────────────────────────────────────────────────────────────
 help:
 	@echo ""
-	@echo "  bodogami-mainsite (bodogami.com.br) — comandos disponíveis (prod/VPS)"
+	@echo "  bodogami-mainsite (site.bodogami.tech) — comandos disponíveis (prod/VPS)"
 	@echo "  ─────────────────────────────────────────────────────────────────"
 	@echo "  make env          Cria o .env com senhas aleatórias (não sobrescreve)"
 	@echo "  make init         1a instalação: sobe tudo + tabelas + conteúdo inicial"
@@ -108,9 +109,10 @@ pull:
 # criadas/atualizadas automaticamente pelo container do site ao subir (ver CMD
 # no Dockerfile) — não é preciso rodar `make migrate` à parte.
 deploy: pull
-	@if [ -n "$$($(COMPOSE) ps -q bodogami-mainsite-db 2>/dev/null)" ]; then \
+	@$(MAKE) --no-print-directory check-env
+	@if [ "$$(docker inspect -f '{{.State.Health.Status}}' bodogami-mainsite-db 2>/dev/null)" = "healthy" ]; then \
 	  $(MAKE) --no-print-directory backup; \
-	else echo "(banco não está rodando — backup pulado)"; fi
+	else echo "(banco não está no ar/saudável — backup pulado)"; fi
 	@$(MAKE) --no-print-directory build up
 	@echo "✓  Deploy concluído."
 
@@ -148,7 +150,8 @@ backup:
 	@mkdir -p $(BACKUP_DIR)
 	@$(DB) 'exec mysqldump --single-transaction --no-tablespaces -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE"' 2>/dev/null \
 	  | gzip > $(BACKUP_DIR)/$(STAMP)-db.sql.gz
-	@$(SITE) tar -czf - -C /app/public uploads > $(BACKUP_DIR)/$(STAMP)-uploads.tar.gz
+	@# Lê o volume direto (não depende do container do site estar rodando)
+	@docker run --rm -v $(UPLOADS_VOLUME):/data/uploads:ro alpine tar -czf - -C /data uploads > $(BACKUP_DIR)/$(STAMP)-uploads.tar.gz
 	@test -s $(BACKUP_DIR)/$(STAMP)-db.sql.gz || { echo "✗  Backup do banco vazio"; exit 1; }
 	@ls -1t $(BACKUP_DIR)/*-db.sql.gz 2>/dev/null | tail -n +$$(( $(KEEP_BACKUPS) + 1 )) | xargs -r rm -f
 	@ls -1t $(BACKUP_DIR)/*-uploads.tar.gz 2>/dev/null | tail -n +$$(( $(KEEP_BACKUPS) + 1 )) | xargs -r rm -f
@@ -161,7 +164,7 @@ ifndef f
 endif
 	@printf "Isto vai SUBSTITUIR o banco atual por $(f). Digite 'sim' para continuar: "; read ok; [ "$$ok" = "sim" ]
 	gunzip -c "$(f)" | $(DB) 'exec mysql -u"$$MYSQL_USER" -p"$$MYSQL_PASSWORD" "$$MYSQL_DATABASE"'
-	@if [ -n "$(u)" ]; then $(SITE) tar -xzf - -C /app/public < "$(u)" && echo "✓  Uploads restaurados"; fi
+	@if [ -n "$(u)" ]; then docker run --rm -i -v $(UPLOADS_VOLUME):/data/uploads alpine tar -xzf - -C /data < "$(u)" && echo "✓  Uploads restaurados"; fi
 	@echo "✓  Banco restaurado."
 
 ## ── Shells ───────────────────────────────────────────────────────────────────
@@ -208,6 +211,6 @@ import-initial: check-env
 	@$(MAKE) --no-print-directory backup
 	gunzip -c $(INITIAL_DUMP) | $(DB) 'exec $(MYSQL)'
 	@$(DB) 'exec $(MYSQL) -e "CREATE TABLE _initial_import (imported_at DATETIME NOT NULL); INSERT INTO _initial_import VALUES (NOW());"'
-	@if [ -f $(INITIAL_UPLOADS) ]; then $(SITE) tar -xzf - -C /app/public < $(INITIAL_UPLOADS) && echo "✓  Uploads importados"; fi
+	@if [ -f $(INITIAL_UPLOADS) ]; then docker run --rm -i -v $(UPLOADS_VOLUME):/data/uploads alpine tar -xzf - -C /data < $(INITIAL_UPLOADS) && echo "✓  Uploads importados"; fi
 	$(COMPOSE) restart bodogami-mainsite
 	@echo "✓  Primeiro dump importado. Marcador gravado em _initial_import."
