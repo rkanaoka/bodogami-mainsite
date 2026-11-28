@@ -1,34 +1,57 @@
-# Bodogami — produção (VPS com Docker)
+# bodogami-mainsite — produção (VPS com Docker, atrás do Traefik da stack "infra")
 # Use pelo Makefile: `make up`, `make deploy`... (ver `make help`)
-name: bodogami
+#
+# Nome fixo do projeto Compose: mantém os volumes (bodogami-mainsite_db_data /
+# _uploads) estáveis independentemente do nome da pasta na VPS.
+name: bodogami-mainsite
 
 services:
-  app:
+  bodogami-mainsite:
     build: .
-    image: bodogami-site:latest
+    container_name: bodogami-mainsite
     restart: unless-stopped
-    env_file: .env.prod
+    volumes:
+      - uploads:/app/public/uploads
+
+    env_file:
+      - .env
+
     environment:
       NODE_ENV: production
       PORT: 3000
-      DB_HOST: db
+      DB_HOST: bodogami-mainsite-db
       DB_PORT: 3306
-    # Exposto só para o próprio servidor: o proxy reverso (Nginx/Caddy/Traefik) encaminha para cá
-    ports:
-      - "127.0.0.1:${APP_PORT:-3010}:3000"
-    volumes:
-      - uploads:/app/public/uploads
+      TZ: America/Sao_Paulo
+
     depends_on:
-      db:
+      bodogami-mainsite-db:
         condition: service_healthy
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=infra_default"
+      - "traefik.http.routers.bodogami-mainsite.rule=Host(`www.bodogami.com.br`) || Host(`bodogami.com.br`)"
+      - "traefik.http.routers.bodogami-mainsite.entrypoints=websecure"
+      - "traefik.http.routers.bodogami-mainsite.tls.certresolver=letsencrypt"
+      - "traefik.http.services.bodogami-mainsite.loadbalancer.server.port=3000"
+      # Nome do middleware precisa ser único na VPS (o rascunhos já usa "redirect-www")
+      - "traefik.http.middlewares.bodogami-mainsite-redirect-www.redirectregex.regex=^https://bodogami\\.com\\.br/(.*)"
+      - "traefik.http.middlewares.bodogami-mainsite-redirect-www.redirectregex.replacement=https://www.bodogami.com.br/$$1"
+      - "traefik.http.middlewares.bodogami-mainsite-redirect-www.redirectregex.permanent=true"
+      - "traefik.http.routers.bodogami-mainsite.middlewares=bodogami-mainsite-redirect-www"
+
     networks:
       - internal
+      - traefik
+
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
 
-  db:
+  # MySQL próprio deste projeto — só na rede interna, sem porta exposta.
+  bodogami-mainsite-db:
     image: mysql:8.0
+    container_name: bodogami-mainsite-db
     restart: unless-stopped
     command:
       - --character-set-server=utf8mb4
@@ -61,3 +84,6 @@ volumes:
 
 networks:
   internal:
+  traefik:
+    external: true
+    name: infra_default

@@ -50,51 +50,38 @@ Comandos úteis:
 
 ## Publicar em VPS com Docker (Makefile)
 
-Cada projeto da VPS fica isolado: este sobe como o projeto Compose `bodogami`, com **MySQL próprio** (sem porta exposta) e o app publicado só em `127.0.0.1:APP_PORT`, para o proxy reverso que já atende os outros sites.
+Mesmo padrão dos outros projetos da VPS (`bodogami-trivia`, `rascunhos`): o site fica atrás do **Traefik** da stack `infra`, na rede externa `infra_default` (HTTPS via Let's Encrypt, `bodogami.com.br` redireciona para `www`). A diferença é que este projeto sobe um **MySQL próprio** (`bodogami-mainsite-db`, sem porta exposta); dados e uploads ficam em volumes Docker.
 
 ### Primeira instalação (na VPS)
 ```bash
-git clone https://github.com/rkanaoka/bodogami-mainsite.git /opt/bodogami-site
-cd /opt/bodogami-site
-make env                 # gera .env.prod com senhas aleatórias
-nano .env.prod           # revise DOMAIN, BASE_URL, APP_PORT (porta livre) e PROXY_NETWORK
+git clone https://github.com/rkanaoka/bodogami-mainsite.git
+cd bodogami-mainsite
+make env                 # gera .env com senhas aleatórias
+nano .env                # revise BASE_URL e SMTP_*
 make init                # build + sobe + tabelas + conteúdo inicial
 make admin NAME="Rafael Kanaoka" EMAIL=seu-email@bodogami.com.br
 ```
 
-### Ligar ao proxy reverso
-- **Proxy em container (Traefik, nginx-proxy, Nginx Proxy Manager):** coloque o nome da rede dele em `PROXY_NETWORK` (veja `docker network ls`) e rode `make up`. O `docker-compose.proxy.yml` já traz os labels do Traefik e as variáveis do nginx-proxy. No NPM, aponte o host para `http://bodogami-app-1:3000`.
-- **Nginx/Caddy instalado direto na VPS:** deixe `PROXY_NETWORK` vazio e encaminhe o domínio para `http://127.0.0.1:APP_PORT`. Exemplo Nginx:
-  ```nginx
-  server {
-    server_name www.bodogami.com.br bodogami.com.br;
-    client_max_body_size 10m;
-    location / {
-      proxy_pass http://127.0.0.1:3010;
-      proxy_set_header Host $host;
-      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-      proxy_set_header X-Forwarded-Proto $scheme;
-    }
-  }
-  ```
-  Ative o HTTPS (ex.: `certbot --nginx`). O login do painel exige HTTPS em produção.
+Aponte o DNS de `bodogami.com.br` e `www.bodogami.com.br` para a VPS; o Traefik emite o certificado sozinho.
 
-### Dia a dia
-| Comando | Onde | O que faz |
-|---|---|---|
-| `make deploy` | sua máquina | SSH na VPS → `git pull` → `make release` |
-| `make release` | VPS | backup → build → sobe → migra → verifica |
-| `make up` / `make down` / `make restart` | VPS | sobe / derruba (dados preservados) / reinicia o app |
-| `make logs` / `make ps` / `make status` | VPS | logs, containers, teste de resposta |
-| `make backup` / `make restore FILE=…` | VPS | banco + uploads em `backups/` (guarda 14) |
-| `make shell` / `make db-shell` | VPS | terminal no app / cliente MySQL |
+### Dia a dia (na VPS, dentro da pasta do projeto)
+| Comando | O que faz |
+|---|---|
+| `make deploy` | `git pull` → backup → rebuild da imagem → `up -d` (as tabelas são atualizadas ao subir) |
+| `make up` / `make down` / `make restart` | sobe / derruba (dados preservados) / reinicia |
+| `make logs` / `make logs s=bodogami-mainsite-db` / `make ps` / `make status` | logs, containers, healthcheck |
+| `make backup` / `make restore f=…` | banco + uploads em `backups/` (guarda 14) |
+| `make shell` / `make shell-db` | terminal no app / cliente MySQL |
 
-Para o `make deploy`, crie um `.deploy.env` (fora do Git) na sua máquina:
+### Primeiro dump (dados locais → prod, uma única vez)
+```bash
+# na sua máquina (Docker ligado; lê DB_* do .env local)
+make dump-local                       # gera db/initial-dump.sql.gz (+ db/initial-uploads.tar.gz)
+scp db/initial-*.gz usuario@VPS:/caminho/bodogami-mainsite/db/
+# na VPS, com o site no ar
+make import-initial                   # backup → importa → grava o marcador _initial_import
 ```
-DEPLOY_HOST=root@IP-DA-VPS
-DEPLOY_PATH=/opt/bodogami-site
-DEPLOY_BRANCH=main
-```
+Os arquivos do dump ficam fora do Git e da imagem. Se o marcador já existir no banco, o `import-initial` se recusa a rodar.
 
 ## Publicar na HostGator (cPanel)
 

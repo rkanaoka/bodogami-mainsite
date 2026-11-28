@@ -10,3 +10,7 @@ tmp/
 .env.prod
 .deploy.env
 backups/
+
+# Primeiro dump local -> prod (make dump-local / import-initial)
+db/initial-dump.sql.gz
+db/initial-uploads.tar.gz

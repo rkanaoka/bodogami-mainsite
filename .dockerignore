@@ -14,3 +14,5 @@ tmp
 public/uploads/*
 !public/uploads/seed
 !public/uploads/wp
+db/initial-dump.sql.gz
+db/initial-uploads.tar.gz
