@@ -1,0 +1,58 @@
+<%- include('partials/top') %>
+<%
+  const cell = (col, row) => {
+    if (col.fmt) return col.fmt(row);
+    const v = row[col.key];
+    if (col.type === 'bool') return v ? '✓' : '—';
+    if (col.type === 'date') return v ? new Date(v).toLocaleDateString('pt-BR') : '—';
+    if (col.type === 'price') return v === null ? '—' : brl(v);
+    if (col.type === 'status') return v === 'published' ? 'Publicado' : 'Rascunho';
+    return v ?? '';
+  };
+  const canSort = r.sortable && !q && !filterValue;
+%>
+<% if (r.help) { %><p class="lede"><%= r.help %></p><% } %>
+
+<div class="toolbar">
+  <a class="btn btn--primary" href="/admin/<%= r.key %>/new<%= filterValue ? `?${r.filter.key}=${filterValue}` : '' %>">+ Adicionar</a>
+  <% if (r.search || r.filter) { %>
+  <form class="toolbar__filters" method="get">
+    <% if (r.filter) { %>
+      <select name="<%= r.filter.key %>" onchange="this.form.submit()">
+        <option value="">Todas as seções</option>
+        <% filterOptions.forEach(o => { %><option value="<%= o.value %>"<%= String(o.value) === String(filterValue) ? ' selected' : '' %>><%= o.label %></option><% }) %>
+      </select>
+    <% } %>
+    <% if (r.search) { %><input type="search" name="q" value="<%= q %>" placeholder="Buscar…"><% } %>
+  </form>
+  <% } %>
+  <% if (r.viewUrl) { %><a class="btn btn--ghost" href="<%= r.viewUrl({}) %>" target="_blank" rel="noopener">Ver no site ↗</a><% } %>
+</div>
+
+<% if (!items.length) { %>
+  <div class="empty">Nada por aqui ainda. <a href="/admin/<%= r.key %>/new">Adicionar o primeiro</a>.</div>
+<% } else { %>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><% if (canSort) { %><th class="w-handle" aria-label="Ordenar"></th><% } %><% r.list.forEach(c => { %><th><%= c.label %></th><% }) %><th class="w-actions"></th></tr></thead>
+  <tbody <% if (canSort) { %>data-sortable="/admin/<%= r.key %>/reorder"<% } %>>
+    <% items.forEach(row => { %>
+      <tr data-id="<%= row.id %>" class="<%= (row.is_active === 0 || row.status === 'draft') ? 'is-off' : '' %>">
+        <% if (canSort) { %><td class="handle" draggable="true" title="Arraste para reordenar">⋮⋮</td><% } %>
+        <% r.list.forEach((c, i) => { %>
+          <td><% if (i === 0) { %><a class="strong" href="/admin/<%= r.key %>/<%= row.id %>/edit"><%= cell(c, row) %></a><% } else { %><%= cell(c, row) %><% } %></td>
+        <% }) %>
+        <td class="actions">
+          <a href="/admin/<%= r.key %>/<%= row.id %>/edit">Editar</a>
+          <form method="post" action="/admin/<%= r.key %>/<%= row.id %>/delete" data-confirm="Excluir este item? Esta ação não pode ser desfeita.">
+            <input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike danger" type="submit">Excluir</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+<% if (r.sortable && !canSort) { %><p class="muted small">Limpe a busca/filtro para reordenar arrastando.</p><% } %>
+<% } %>
+<%- include('partials/bottom') %>

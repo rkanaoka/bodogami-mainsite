@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<body class="page-inner" id="top">
+<%- include('partials/header', { solidHeader: true }) %>
+<main id="conteudo">
+  <%- include('partials/page-hero', { heroTitle: 'Blog', heroSubtitle: 'Dicas de jogos, guias para iniciantes e novidades da casa.', heroImage: null, heroEyebrow: '読み物 · Yomimono' }) %>
+  <div class="container">
+    <% if (!posts.length) { %><p class="muted">Nenhuma publicação ainda.</p><% } %>
+    <ul class="post-grid">
+      <% posts.forEach((p, i) => { %>
+        <li class="post-card<%= i === 0 ? ' post-card--feature' : '' %>" data-reveal>
+          <a href="/blog/<%= p.slug %>">
+            <div class="post-card__media">
+              <% if (p.cover_image) { %><img src="<%= p.cover_image %>" alt="" loading="lazy"><% } else { %><span class="post-card__placeholder" aria-hidden="true">盤</span><% } %>
+            </div>
+            <p class="eyebrow"><%= fmtDate(p.published_at) %></p>
+            <h2 class="post-card__title"><%= p.title %></h2>
+            <p class="post-card__excerpt"><%= p.summary %></p>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</main>
+<%- include('partials/footer') %>

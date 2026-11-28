@@ -1,0 +1,19 @@
+<% if (user) { %>
+    </div>
+  </div>
+</div>
+
+<dialog class="picker" id="media-picker">
+  <form method="dialog" class="picker__head">
+    <strong>Escolher imagem</strong>
+    <label class="btn btn--small">Enviar novo arquivo<input type="file" accept="image/*,application/pdf,video/mp4" multiple hidden data-picker-upload></label>
+    <button class="btn btn--ghost btn--small" value="cancel">Fechar</button>
+  </form>
+  <p class="picker__status" data-picker-status></p>
+  <div class="picker__grid" data-picker-grid></div>
+</dialog>
+<% } %>
+<script src="/vendor/quill/quill.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

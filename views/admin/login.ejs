@@ -1,0 +1,14 @@
+<%- include('partials/top', { title: 'Entrar', user: null }) %>
+<main class="login">
+  <form class="login__card" method="post" action="/admin/login">
+    <img src="/img/logo.webp" alt="Bodogami" width="200" height="57">
+    <h1>Painel administrativo</h1>
+    <% if (error) { %><div class="flash flash--error" role="alert"><%= error %></div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <label class="f"><span>E-mail</span><input type="email" name="email" value="<%= email %>" required autofocus autocomplete="username"></label>
+    <label class="f"><span>Senha</span><input type="password" name="password" required autocomplete="current-password"></label>
+    <button class="btn btn--primary" type="submit">Entrar</button>
+    <a class="muted small" href="/">← voltar ao site</a>
+  </form>
+</main>
+<%- include('partials/bottom', { user: null }) %>

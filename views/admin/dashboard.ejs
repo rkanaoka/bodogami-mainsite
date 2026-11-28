@@ -1,0 +1,36 @@
+<%- include('partials/top') %>
+<p class="lede">Olá, <%= user.name.split(' ')[0] %>! O que vamos atualizar hoje?</p>
+
+<div class="cards">
+  <a class="card" href="/admin/home"><span class="card__ico">◐</span><b>Home</b><small>Capítulos com parallax</small></a>
+  <a class="card" href="/admin/menu-items"><span class="card__ico">♨</span><b><%= stats.menu %></b><small>itens no cardápio</small></a>
+  <a class="card" href="/admin/events"><span class="card__ico">◷</span><b><%= stats.events %></b><small>eventos na agenda</small></a>
+  <a class="card" href="/admin/pages"><span class="card__ico">▤</span><b><%= stats.pages %></b><small>páginas publicadas</small></a>
+  <a class="card" href="/admin/posts"><span class="card__ico">✎</span><b><%= stats.posts %></b><small>posts no blog</small></a>
+  <a class="card" href="/admin/settings"><span class="card__ico">⚙</span><b>Horários</b><small>endereço, couvert, links</small></a>
+</div>
+
+<div class="grid2">
+  <section class="panel">
+    <h2>Últimas mensagens <a class="small" href="/admin/messages">ver todas</a></h2>
+    <% if (!messages.length) { %><p class="muted">Nenhuma mensagem ainda.</p><% } %>
+    <ul class="rows">
+      <% messages.forEach(m => { %>
+        <li class="<%= m.read_at ? '' : 'unread' %>"><a href="/admin/messages/<%= m.id %>"><b><%= m.name %></b> — <%= m.subject || 'Sem assunto' %><small><%= new Date(m.created_at).toLocaleString('pt-BR') %></small></a></li>
+      <% }) %>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Editados recentemente</h2>
+    <ul class="rows">
+      <% recent.forEach(r => { %>
+        <li><a href="/admin/<%= r.res %>/<%= r.id %>/edit"><b><%= r.title %></b><small><%= r.res === 'pages' ? 'Página' : 'Post' %> · <%= new Date(r.updated_at).toLocaleDateString('pt-BR') %></small></a></li>
+      <% }) %>
+    </ul>
+    <div class="btn-row">
+      <a class="btn btn--primary btn--small" href="/admin/posts/new">+ Novo post</a>
+      <a class="btn btn--small" href="/admin/pages/new">+ Nova página</a>
+    </div>
+  </section>
+</div>
+<%- include('partials/bottom') %>

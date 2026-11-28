@@ -1,0 +1,12 @@
+<%# Capa das páginas internas. Variáveis: heroTitle, heroSubtitle, heroImage, heroEyebrow %>
+<section class="page-hero <%= heroImage ? 'page-hero--image theme-dark' : 'page-hero--plain theme-light' %>">
+  <% if (heroImage) { %>
+    <div class="page-hero__media"><img src="<%= heroImage %>" alt="" fetchpriority="high" data-parallax="0.25"></div>
+    <div class="hero__shade" aria-hidden="true"></div>
+  <% } %>
+  <div class="container page-hero__content">
+    <% if (typeof heroEyebrow !== 'undefined' && heroEyebrow) { %><p class="eyebrow" data-reveal><%= heroEyebrow %></p><% } %>
+    <h1 class="display display--lg" data-reveal><%= heroTitle %></h1>
+    <% if (heroSubtitle) { %><p class="lead" data-reveal><%= heroSubtitle %></p><% } %>
+  </div>
+</section>

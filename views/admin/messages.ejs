@@ -1,0 +1,19 @@
+<%- include('partials/top') %>
+<p class="lede">Mensagens enviadas pelo formulário da página de Contato.</p>
+<% if (!items.length) { %><div class="empty">Nenhuma mensagem recebida ainda.</div><% } else { %>
+<div class="table-wrap">
+<table class="table">
+  <thead><tr><th>De</th><th>Assunto</th><th>Recebida</th></tr></thead>
+  <tbody>
+    <% items.forEach(m => { %>
+      <tr class="<%= m.read_at ? '' : 'unread' %>">
+        <td><a class="strong" href="/admin/messages/<%= m.id %>"><%= m.name %></a><br><small class="muted"><%= m.email %></small></td>
+        <td><%= m.subject || '—' %><br><small class="muted"><%= m.message.slice(0, 90) %><%= m.message.length > 90 ? '…' : '' %></small></td>
+        <td><%= new Date(m.created_at).toLocaleString('pt-BR') %></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+</div>
+<% } %>
+<%- include('partials/bottom') %>

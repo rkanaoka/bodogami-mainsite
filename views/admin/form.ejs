@@ -1,0 +1,78 @@
+<%- include('partials/top') %>
+<%
+  const val = (k) => item[k] === null || item[k] === undefined ? '' : item[k];
+  const json = (k, d) => { try { return typeof item[k] === 'string' ? JSON.parse(item[k] || 'null') || d : (item[k] || d); } catch (e) { return d; } };
+  const dt = (v) => { if (!v) return ''; const d = new Date(v); if (isNaN(d)) return String(v).replace(' ', 'T').slice(0, 16); const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
+  const mainFields = r.fields.filter(f => !f.side);
+  const sideFields = r.fields.filter(f => f.side);
+  const action = item.id ? `/admin/${r.key}/${item.id}` : `/admin/${r.key}`;
+
+  function renderField(f) {
+    const id = 'f_' + f.key;
+    let h = '';
+    const help = f.help ? `<small class="help">${f.help}</small>` : '';
+    const req = f.required ? ' required' : '';
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    switch (f.type) {
+      case 'textarea':
+        return `<label class="f" for="${id}"><span>${f.label}</span><textarea id="${id}" name="${f.key}" rows="${f.side ? 3 : 5}"${f.max ? ` maxlength="${f.max}"` : ''}${req}>${esc(val(f.key))}</textarea>${help}</label>`;
+      case 'html':
+        return `<div class="f"><span>${f.label}</span><div class="editor${f.small ? ' editor--small' : ''}" data-editor>${val(f.key)}</div><textarea name="${f.key}" hidden data-editor-input>${esc(val(f.key))}</textarea>${help}</div>`;
+      case 'checkbox':
+        return `<label class="check"><input type="hidden" name="${f.key}" value="0"><input type="checkbox" name="${f.key}" value="1"${val(f.key) == 1 ? ' checked' : ''}> ${f.label}</label>${help}`;
+      case 'select': {
+        const opts = (f.options || options[f.key] || []).map(o => `<option value="${esc(o.value)}"${String(o.value) === String(val(f.key)) ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+        return `<label class="f" for="${id}"><span>${f.label}</span><select id="${id}" name="${f.key}"${req}>${f.required ? '' : '<option value="">—</option>'}${opts}</select>${help}</label>`;
+      }
+      case 'number':
+        return `<label class="f" for="${id}"><span>${f.label}</span><input type="number" id="${id}" name="${f.key}" value="${esc(val(f.key))}">${help}</label>`;
+      case 'price':
+        return `<label class="f" for="${id}"><span>${f.label}</span><input inputmode="decimal" id="${id}" name="${f.key}" value="${val(f.key) === '' ? '' : Number(val(f.key)).toFixed(2).replace('.', ',')}" placeholder="0,00">${help}</label>`;
+      case 'datetime':
+        return `<label class="f" for="${id}"><span>${f.label}</span><input type="datetime-local" id="${id}" name="${f.key}" value="${dt(val(f.key))}">${help}</label>`;
+      case 'slug':
+        return `<label class="f" for="${id}"><span>${f.label}</span><div class="prefixed"><em>${f.prefix || ''}</em><input id="${id}" name="${f.key}" value="${esc(val(f.key))}" data-slug-from="f_${f.from}" ${item.id ? 'data-slug-locked' : ''}${req}></div>${help}</label>`;
+      case 'image':
+        return `<div class="f"><span>${f.label}</span><div class="imgfield" data-imgfield><div class="imgfield__preview">${val(f.key) ? (/\.(pdf|mp4)$/i.test(val(f.key)) ? `<span>${esc(val(f.key).split('/').pop())}</span>` : `<img src="${esc(val(f.key))}" alt="">`) : '<span>Sem imagem</span>'}</div><input name="${f.key}" value="${esc(val(f.key))}" placeholder="/uploads/... ou https://..." data-imgfield-input><div class="imgfield__btns"><button type="button" class="btn btn--small" data-pick>Escolher…</button><button type="button" class="btn btn--ghost btn--small" data-clear>Remover</button></div></div>${help}</div>`;
+      case 'stats': {
+        const list = json(f.key, []);
+        const row = (s) => `<div class="repeat__row"><input name="${f.key}[value][]" value="${esc(s.value || '')}" placeholder="700+"><input name="${f.key}[label][]" value="${esc(s.label || '')}" placeholder="jogos no acervo"><button type="button" class="btn btn--ghost btn--small" data-remove-row>✕</button></div>`;
+        return `<div class="f"><span>${f.label}</span><div class="repeat" data-repeat>${list.map(row).join('')}<template>${row({})}</template><button type="button" class="btn btn--small" data-add-row>+ Adicionar número</button></div>${help}</div>`;
+      }
+      case 'gallery': {
+        const list = json(f.key, []);
+        const tile = (u) => `<div class="gallery-tile" draggable="true"><img src="${esc(u)}" alt=""><input type="hidden" name="${f.key}[]" value="${esc(u)}"><button type="button" data-remove-tile aria-label="Remover">✕</button></div>`;
+        return `<div class="f"><span>${f.label}</span><div class="gallery-field" data-gallery-field data-name="${f.key}[]"><div class="gallery-field__tiles" data-tiles>${list.map(tile).join('')}</div><button type="button" class="btn btn--small" data-gallery-add>+ Adicionar imagens</button></div>${help}</div>`;
+      }
+      default:
+        return `<label class="f" for="${id}"><span>${f.label}</span><input id="${id}" name="${f.key}" value="${esc(val(f.key))}"${f.type === 'url' ? ' inputmode="url"' : ''}${req}>${help}</label>`;
+    }
+  }
+%>
+
+<% if (errors.length) { %><div class="flash flash--error" role="alert"><% errors.forEach(e => { %><div><%= e %></div><% }) %></div><% } %>
+
+<form class="editor-form" method="post" action="<%= action %>" data-dirty-guard>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <div class="editor-form__main panel">
+    <% mainFields.forEach(f => { %><%- renderField(f) %><% }) %>
+  </div>
+  <aside class="editor-form__side">
+    <div class="panel sticky">
+      <% sideFields.forEach(f => { %><%- renderField(f) %><% }) %>
+      <div class="btn-col">
+        <button class="btn btn--primary" type="submit">Salvar</button>
+        <% if (item.id && r.viewUrl) { %><a class="btn btn--ghost" href="<%= r.viewUrl(item) %>" target="_blank" rel="noopener">Ver no site ↗</a><% } %>
+        <a class="btn btn--ghost" href="/admin/<%= r.key %>">← Voltar à lista</a>
+      </div>
+    </div>
+  </aside>
+</form>
+
+<% if (item.id) { %>
+<div class="danger-zone">
+  <form method="post" action="/admin/<%= r.key %>/<%= item.id %>/duplicate"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--ghost btn--small" type="submit">Duplicar</button></form>
+  <form method="post" action="/admin/<%= r.key %>/<%= item.id %>/delete" data-confirm="Excluir definitivamente?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--danger btn--small" type="submit">Excluir</button></form>
+</div>
+<% } %>
+<%- include('partials/bottom') %>

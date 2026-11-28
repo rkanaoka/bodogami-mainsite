@@ -1,0 +1,49 @@
+<%
+  const pageTitle = (typeof title !== 'undefined' && title) ? `${title} · ${site.site_name || 'Bodogami'}` : `${site.site_name || 'Bodogami'} — ${site.site_tagline || ''}`;
+  const pageDesc = (typeof description !== 'undefined' && description) || site.site_description || '';
+  const pageImg = (typeof ogImage !== 'undefined' && ogImage) || site.og_image || '/img/og.jpg';
+  const abs = (u) => (u && u.startsWith('/') ? (process.env.BASE_URL || '') + u : u);
+%><!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= pageTitle %></title>
+  <meta name="description" content="<%= pageDesc %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= site.site_name %>">
+  <meta property="og:title" content="<%= pageTitle %>">
+  <meta property="og:description" content="<%= pageDesc %>">
+  <meta property="og:image" content="<%= abs(pageImg) %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#15120f">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="apple-touch-icon" href="/img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Manrope:wght@400;500;600;700&family=Shippori+Mincho:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css?v=<%= locals.assetVersion || 1 %>">
+  <script>
+    (function (d) {
+      d.classList.replace('no-js', 'js');
+      // Esconde os elementos animados só se o movimento estiver liberado; se o JS principal
+      // não rodar em 4s (rede lenta/bloqueio), mostra tudo para não deixar a página vazia.
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        d.classList.add('anim');
+        setTimeout(function () { if (!window.ScrollTrigger) d.classList.remove('anim'); }, 4000);
+      }
+    })(document.documentElement);
+  </script>
+  <script type="application/ld+json"><%- JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Restaurant',
+    name: site.site_name || 'Bodogami',
+    servesCuisine: ['Japonesa'],
+    address: site.address,
+    telephone: site.phone,
+    url: process.env.BASE_URL || '',
+    image: abs(pageImg),
+    sameAs: [site.instagram, site.facebook, site.youtube].filter(Boolean),
+  }).replace(/</g, '\\u003c') %></script>
+  <%- site.head_scripts || '' %>
+</head>

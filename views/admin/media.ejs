@@ -1,0 +1,23 @@
+<%- include('partials/top') %>
+<p class="lede">Envie fotos (JPG, PNG, WEBP), PDFs e vídeos MP4. Dica: imagens até ~2000px de largura e 500 KB carregam rápido no celular.</p>
+<div class="dropzone" data-dropzone>
+  <p><b>Arraste arquivos aqui</b> ou</p>
+  <label class="btn btn--primary">Selecionar arquivos<input type="file" multiple accept="image/*,application/pdf,video/mp4" hidden data-upload-input></label>
+  <p class="small muted" data-upload-status></p>
+</div>
+
+<div class="media-grid">
+  <% items.forEach(m => { %>
+    <figure class="media-item">
+      <a href="<%= m.url %>" target="_blank" rel="noopener" class="media-item__thumb">
+        <% if ((m.mime || '').startsWith('image/')) { %><img src="<%= m.url %>" alt="<%= m.alt || '' %>" loading="lazy"><% } else { %><span><%= (m.mime || '').split('/').pop().toUpperCase() %></span><% } %>
+      </a>
+      <figcaption>
+        <input class="small" value="<%= m.url %>" readonly data-copy title="Clique para copiar o endereço">
+        <input class="small" placeholder="Descrição (alt)" value="<%= m.alt || '' %>" data-alt="<%= m.id %>">
+        <form method="post" action="/admin/media/<%= m.id %>/delete" data-confirm="Excluir este arquivo? Se ele estiver em uso em alguma página, a imagem vai sumir de lá."><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike danger small" type="submit">Excluir</button></form>
+      </figcaption>
+    </figure>
+  <% }) %>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<body class="page-inner" id="top">
+<%- include('partials/header', { solidHeader: !post.cover_image }) %>
+<main id="conteudo">
+  <%- include('partials/page-hero', { heroTitle: post.title, heroSubtitle: null, heroImage: post.cover_image, heroEyebrow: fmtDate(post.published_at) }) %>
+  <article class="container prose">
+    <%- post.content %>
+    <p class="post-back"><a href="/blog">← Todas as publicações</a></p>
+  </article>
+  <% if (more.length) { %>
+  <aside class="container more-posts">
+    <h2 class="label">Continue lendo</h2>
+    <ul class="post-grid post-grid--small">
+      <% more.forEach(p => { %>
+        <li class="post-card" data-reveal><a href="/blog/<%= p.slug %>">
+          <div class="post-card__media"><% if (p.cover_image) { %><img src="<%= p.cover_image %>" alt="" loading="lazy"><% } else { %><span class="post-card__placeholder" aria-hidden="true">盤</span><% } %></div>
+          <h3 class="post-card__title"><%= p.title %></h3>
+        </a></li>
+      <% }) %>
+    </ul>
+  </aside>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

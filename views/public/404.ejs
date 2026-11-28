@@ -1,0 +1,13 @@
+<%- include('partials/head') %>
+<body class="page-inner" id="top">
+<%- include('partials/header', { solidHeader: true }) %>
+<main id="conteudo" class="container notfound">
+  <p class="jp notfound__kanji" lang="ja" aria-hidden="true">迷子</p>
+  <h1 class="display display--lg">Ops, essa casa<br><em>não está no tabuleiro.</em></h1>
+  <p class="lead">A página que você procura mudou de lugar ou não existe mais.</p>
+  <div class="btn-row">
+    <a class="btn btn--red" href="/">Voltar ao início</a>
+    <a class="btn btn--ink" href="/cardapio">Ver cardápio</a>
+  </div>
+</main>
+<%- include('partials/footer') %>
