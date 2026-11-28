@@ -1,0 +1,11 @@
+<%- include('partials/head') %>
+<body class="page-inner" id="top">
+<%- include('partials/header', { solidHeader: !page.hero_image }) %>
+<main id="conteudo">
+  <%- include('partials/page-hero', { heroTitle: page.title, heroSubtitle: page.subtitle, heroImage: page.hero_image, heroEyebrow: null }) %>
+  <% if (page.status !== 'published') { %><p class="preview-banner container">Pré-visualização — esta página está como rascunho e não aparece para visitantes.</p><% } %>
+  <article class="container prose" data-prose>
+    <%- page.content %>
+  </article>
+</main>
+<%- include('partials/footer') %>

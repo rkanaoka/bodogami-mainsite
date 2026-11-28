@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="csrf-token" content="<%= csrf %>">
+  <title><%= title %> · Painel Bodogami</title>
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="stylesheet" href="/vendor/quill/quill.snow.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="admin">
+<% if (user) { %>
+<div class="admin-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="sidebar__brand" href="/admin"><img src="/img/logo.webp" alt="Bodogami" width="140" height="40"><span>Painel</span></a>
+    <nav>
+      <ul>
+        <li><a href="/admin"<%= path === '/' ? ' aria-current=page' : '' %>><span class="ico">⌂</span> Início</a></li>
+        <% Object.entries(resources).filter(([k, r]) => !r.hideInNav).forEach(([k, r]) => { %>
+          <li><a href="/admin/<%= k %>"<%= path.startsWith('/' + k) ? ' aria-current=page' : '' %>><span class="ico"><%= r.icon %></span> <%= r.label %></a>
+            <% if (k === 'menu-items') { %><a class="sub" href="/admin/menu-categories"<%= path.startsWith('/menu-categories') ? ' aria-current=page' : '' %>>Seções do cardápio</a><% } %>
+          </li>
+        <% }) %>
+        <li><a href="/admin/media"<%= path.startsWith('/media') ? ' aria-current=page' : '' %>><span class="ico">▣</span> Mídia</a></li>
+        <li><a href="/admin/messages"<%= path.startsWith('/messages') ? ' aria-current=page' : '' %>><span class="ico">✉</span> Mensagens <% if (unread) { %><b class="badge"><%= unread %></b><% } %></a></li>
+        <li class="sep"><a href="/admin/settings"<%= path.startsWith('/settings') ? ' aria-current=page' : '' %>><span class="ico">⚙</span> Configurações</a></li>
+        <li><a href="/admin/users"<%= path.startsWith('/users') ? ' aria-current=page' : '' %>><span class="ico">☺</span> Usuários</a></li>
+      </ul>
+    </nav>
+    <div class="sidebar__foot">
+      <a href="/" target="_blank" rel="noopener">Ver site ↗</a>
+      <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="linklike" type="submit">Sair (<%= user.name.split(' ')[0] %>)</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false" data-sidebar-toggle>☰</button>
+      <h1><%= title %></h1>
+    </header>
+    <% if (flash) { %><div class="flash flash--<%= flash.type %>" role="status"><%= flash.message %></div><% } %>
+    <div class="content">
+<% } %>

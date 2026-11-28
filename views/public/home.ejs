@@ -1,0 +1,172 @@
+<%- include('partials/head') %>
+<body class="page-home" id="top">
+<%- include('partials/header') %>
+<%
+  const paras = (t) => fill(t).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  let n = 0;
+  const chapters = sections.map(s => {
+    const numbered = s.kind !== 'hero' && s.nav_label;
+    return { ...s, num: numbered ? String(++n).padStart(2, '0') : null, anchor: s.nav_label ? 'cap-' + s.id : null };
+  });
+%>
+
+<% const navChapters = chapters.filter(c => c.num); if (navChapters.length) { %>
+<nav class="chapter-nav" aria-label="Capítulos" data-chapter-nav>
+  <ol>
+    <% navChapters.forEach(c => { %>
+      <li><a href="#<%= c.anchor %>" data-chapter-link="<%= c.anchor %>"><span class="chapter-nav__num"><%= c.num %></span><span class="chapter-nav__label"><%= c.nav_label %></span></a></li>
+    <% }) %>
+  </ol>
+</nav>
+<% } %>
+
+<main id="conteudo">
+<% chapters.forEach((s, idx) => { %>
+
+  <% if (s.kind === 'hero') { %>
+  <section class="hero theme-dark" data-hero <% if (s.anchor) { %>id="<%= s.anchor %>"<% } %>>
+    <% if (s.image) { %>
+    <div class="hero__media" data-hero-media>
+      <img src="<%= s.image %>" alt="<%= s.image_alt || '' %>" fetchpriority="high" decoding="async">
+    </div>
+    <% } %>
+    <div class="hero__shade" aria-hidden="true"></div>
+    <p class="hero__vertical jp" lang="ja" aria-hidden="true">いらっしゃいませ</p>
+    <div class="hero__content container">
+      <% if (s.eyebrow) { %><p class="eyebrow" data-hero-item><%= s.eyebrow %></p><% } %>
+      <h1 class="display display--xl">
+        <span class="line"><span class="line__inner" data-hero-line><%= s.title %></span></span>
+        <% if (s.title_italic) { %><span class="line"><em class="line__inner" data-hero-line><%= s.title_italic %></em></span><% } %>
+      </h1>
+      <div class="hero__foot">
+        <div class="hero__body" data-hero-item>
+          <% paras(s.body).forEach(p => { %><p><%= p %></p><% }) %>
+        </div>
+        <% if (s.cta_label && s.cta_url) { %>
+          <a class="btn btn--red" href="<%= s.cta_url %>" data-hero-item <% if (/^https?:/.test(s.cta_url)) { %>target="_blank" rel="noopener"<% } %>><%= s.cta_label %> <span aria-hidden="true">→</span></a>
+        <% } %>
+      </div>
+    </div>
+    <a class="scroll-cue" href="#<%= (chapters[idx + 1] && chapters[idx + 1].anchor) || 'conteudo' %>" aria-label="Rolar para baixo"><span></span></a>
+  </section>
+
+  <% } else if (s.kind === 'gallery') { %>
+  <section class="gallery theme-<%= s.theme %>" <% if (s.anchor) { %>id="<%= s.anchor %>" data-chapter="<%= s.anchor %>"<% } %> data-gallery>
+    <div class="gallery__head container">
+      <% if (s.num || s.eyebrow) { %><p class="eyebrow" data-reveal><% if (s.num) { %><span class="eyebrow__num"><%= s.num %></span> / <% } %><%= s.eyebrow || s.nav_label %></p><% } %>
+      <h2 class="display" data-reveal>
+        <%= s.title %><% if (s.title_italic) { %><br><em><%= s.title_italic %></em><% } %>
+      </h2>
+      <% paras(s.body).forEach(p => { %><p class="lead" data-reveal><%= p %></p><% }) %>
+    </div>
+    <div class="gallery__track" data-gallery-track>
+      <% s.images.forEach((img, i) => { %>
+        <figure class="gallery__item gallery__item--<%= i % 3 %>" data-speed="<%= [0.9, 1.15, 1][i % 3] %>">
+          <img src="<%= img %>" alt="" loading="lazy" decoding="async">
+        </figure>
+      <% }) %>
+      <% if (s.cta_label && s.cta_url) { %>
+        <div class="gallery__end"><a class="btn btn--outline" href="<%= s.cta_url %>"><%= s.cta_label %> <span aria-hidden="true">→</span></a></div>
+      <% } %>
+    </div>
+  </section>
+
+  <% } else if (s.kind === 'events') { %>
+  <section class="events-block theme-<%= s.theme %>" <% if (s.anchor) { %>id="<%= s.anchor %>" data-chapter="<%= s.anchor %>"<% } %>>
+    <% if (s.image) { %>
+      <div class="events-block__media" aria-hidden="true"><img src="<%= s.image %>" alt="" loading="lazy" data-parallax="0.18"></div>
+    <% } %>
+    <div class="container events-block__inner">
+      <header class="events-block__head">
+        <% if (s.num || s.eyebrow) { %><p class="eyebrow" data-reveal><% if (s.num) { %><span class="eyebrow__num"><%= s.num %></span> / <% } %><%= s.eyebrow || s.nav_label %></p><% } %>
+        <h2 class="display" data-reveal><%= s.title %><% if (s.title_italic) { %><br><em><%= s.title_italic %></em><% } %></h2>
+        <% paras(s.body).forEach(p => { %><p class="lead" data-reveal><%= p %></p><% }) %>
+      </header>
+      <ol class="event-list">
+        <% events.forEach(e => { %>
+          <li class="event-row" data-reveal>
+            <span class="event-row__when"><%= e.schedule_label %></span>
+            <span class="event-row__title"><%= e.title %></span>
+            <span class="event-row__desc"><%= e.description %></span>
+          </li>
+        <% }) %>
+      </ol>
+      <% if (s.cta_label && s.cta_url) { %><a class="btn btn--outline" href="<%= s.cta_url %>" data-reveal><%= s.cta_label %> <span aria-hidden="true">→</span></a><% } %>
+    </div>
+  </section>
+
+  <% } else if (s.kind === 'visit') { %>
+  <section class="visit theme-<%= s.theme %>" <% if (s.anchor) { %>id="<%= s.anchor %>" data-chapter="<%= s.anchor %>"<% } %>>
+    <div class="container visit__grid">
+      <div class="visit__text">
+        <% if (s.num || s.eyebrow) { %><p class="eyebrow" data-reveal><% if (s.num) { %><span class="eyebrow__num"><%= s.num %></span> / <% } %><%= s.eyebrow || s.nav_label %></p><% } %>
+        <h2 class="display" data-reveal><%= s.title %><% if (s.title_italic) { %><br><em><%= s.title_italic %></em><% } %></h2>
+        <% paras(s.body).forEach(p => { %><p class="lead" data-reveal><%= p %></p><% }) %>
+        <div class="visit__facts">
+          <div data-reveal>
+            <h3 class="label">Endereço</h3>
+            <p class="visit__address"><%= site.address %></p>
+            <% if (site.address_note) { %><p class="muted"><%= site.address_note %></p><% } %>
+          </div>
+          <div data-reveal>
+            <h3 class="label">Horários</h3>
+            <dl class="hours hours--lg">
+              <% site.hoursList.forEach(h => { %><div><dt><%= h.days %></dt><dd><%= h.time %></dd></div><% }) %>
+            </dl>
+          </div>
+          <div data-reveal>
+            <h3 class="label">Fale com a gente</h3>
+            <p><% if (site.whatsappUrl) { %><a href="<%= site.whatsappUrl %>" target="_blank" rel="noopener">WhatsApp <%= site.phone %></a><br><% } %><a href="mailto:<%= site.email %>"><%= site.email %></a></p>
+          </div>
+        </div>
+        <div class="btn-row" data-reveal>
+          <% if (site.reservation_url) { %><a class="btn btn--red" href="<%= site.reservation_url %>" target="_blank" rel="noopener">Reservar mesa <span aria-hidden="true">→</span></a><% } %>
+          <% if (site.maps_url) { %><a class="btn btn--outline" href="<%= site.maps_url %>" target="_blank" rel="noopener">Como chegar</a><% } %>
+          <% if (s.cta_label && s.cta_url) { %><a class="btn btn--outline" href="<%= s.cta_url %>"><%= s.cta_label %></a><% } %>
+        </div>
+      </div>
+      <div class="visit__media">
+        <% if (s.image) { %>
+          <div class="mask" data-clip-reveal><img src="<%= s.image %>" alt="<%= s.image_alt || '' %>" loading="lazy" data-parallax="0.12"></div>
+        <% } %>
+        <% if (site.maps_embed) { %>
+          <iframe class="visit__map" src="<%= site.maps_embed %>" title="Mapa — <%= site.address %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <% } else { %>
+  <%# Capítulo padrão: imagem em tela cheia com parallax + texto %>
+  <section class="chapter theme-<%= s.theme %> <%= s.theme === 'dark' ? 'chapter--full' : 'chapter--split' %> <%= idx % 2 ? 'chapter--flip' : '' %>" <% if (s.anchor) { %>id="<%= s.anchor %>" data-chapter="<%= s.anchor %>"<% } %>>
+    <% if (s.image) { %>
+    <div class="chapter__media">
+      <div class="mask" data-clip-reveal>
+        <img src="<%= s.image %>" alt="<%= s.image_alt || '' %>" loading="lazy" decoding="async" data-parallax="<%= s.theme === 'dark' ? 0.22 : 0.14 %>">
+      </div>
+    </div>
+    <% } %>
+    <div class="chapter__content container">
+      <div class="chapter__text">
+        <% if (s.num || s.eyebrow) { %><p class="eyebrow" data-reveal><% if (s.num) { %><span class="eyebrow__num"><%= s.num %></span> / <% } %><%= s.eyebrow || s.nav_label %></p><% } %>
+        <h2 class="display" data-reveal><%= s.title %><% if (s.title_italic) { %><br><em><%= s.title_italic %></em><% } %></h2>
+        <% paras(s.body).forEach(p => { %><p class="lead" data-reveal><%= p %></p><% }) %>
+        <% if (s.stats.length) { %>
+          <dl class="stats">
+            <% s.stats.forEach(st => { %>
+              <div class="stat" data-reveal><dt class="stat__value" data-count><%= fill(st.value) %></dt><dd class="stat__label"><%= st.label %></dd></div>
+            <% }) %>
+          </dl>
+        <% } %>
+        <% if (s.cta_label && s.cta_url) { %>
+          <a class="btn <%= s.theme === 'light' ? 'btn--ink' : 'btn--outline' %>" href="<%= s.cta_url %>" data-reveal <% if (/^https?:/.test(s.cta_url)) { %>target="_blank" rel="noopener"<% } %>><%= s.cta_label %> <span aria-hidden="true">→</span></a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+<% }) %>
+</main>
+
+<%- include('partials/footer') %>

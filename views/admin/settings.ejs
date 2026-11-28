@@ -1,0 +1,30 @@
+<%- include('partials/top') %>
+<%
+  const groups = [...new Set(fields.map(f => f.group))];
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+%>
+<form method="post" action="/admin/settings" class="settings" data-dirty-guard>
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% groups.forEach(g => { %>
+    <fieldset class="panel">
+      <legend><%= g %></legend>
+      <% fields.filter(f => f.group === g).forEach(f => { %>
+        <% if (f.type === 'textarea' || f.type === 'code') { %>
+          <label class="f"><span><%= f.label %></span><textarea name="<%= f.key %>" rows="<%= f.type === 'code' ? 6 : 4 %>"<%= f.type === 'code' ? ' class=mono spellcheck=false' : '' %>><%= values[f.key] || '' %></textarea></label>
+        <% } else if (f.type === 'image') { %>
+          <div class="f"><span><%= f.label %></span>
+            <div class="imgfield" data-imgfield>
+              <div class="imgfield__preview"><% if (values[f.key] && !/\.pdf$/i.test(values[f.key])) { %><img src="<%= values[f.key] %>" alt=""><% } else { %><span><%= values[f.key] ? values[f.key].split('/').pop() : 'Nenhum' %></span><% } %></div>
+              <input name="<%= f.key %>" value="<%= values[f.key] || '' %>" data-imgfield-input>
+              <div class="imgfield__btns"><button type="button" class="btn btn--small" data-pick>Escolher…</button><button type="button" class="btn btn--ghost btn--small" data-clear>Remover</button></div>
+            </div>
+          </div>
+        <% } else { %>
+          <label class="f"><span><%= f.label %></span><input name="<%= f.key %>" value="<%= values[f.key] || '' %>"></label>
+        <% } %>
+      <% }) %>
+    </fieldset>
+  <% }) %>
+  <div class="savebar"><button class="btn btn--primary" type="submit">Salvar configurações</button></div>
+</form>
+<%- include('partials/bottom') %>

@@ -1,0 +1,9 @@
+node_modules/
+.env
+*.log
+.DS_Store
+# Arquivos enviados pelo painel ficam só no servidor (faça backup pelo cPanel)
+public/uploads/*
+!public/uploads/seed/
+!public/uploads/wp/
+tmp/

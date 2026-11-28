@@ -1,0 +1,55 @@
+<footer class="site-footer">
+  <div class="site-footer__top container">
+    <div class="site-footer__brand">
+      <img src="/img/logo.webp" alt="<%= site.site_name %>" width="200" height="57" loading="lazy">
+      <p class="jp" lang="ja">ボードゲーム ・ 神</p>
+      <p><%= site.site_tagline %></p>
+    </div>
+    <div>
+      <h2 class="footer-title">Visite</h2>
+      <p><% if (site.maps_url) { %><a href="<%= site.maps_url %>" target="_blank" rel="noopener"><%= site.address %></a><% } else { %><%= site.address %><% } %></p>
+      <p>
+        <% if (site.whatsappUrl) { %><a href="<%= site.whatsappUrl %>" target="_blank" rel="noopener">WhatsApp <%= site.phone %></a><br><% } %>
+        <% if (site.email) { %><a href="mailto:<%= site.email %>"><%= site.email %></a><% } %>
+      </p>
+    </div>
+    <div>
+      <h2 class="footer-title">Horários</h2>
+      <dl class="hours">
+        <% site.hoursList.forEach(h => { %><div><dt><%= h.days %></dt><dd><%= h.time %></dd></div><% }) %>
+      </dl>
+    </div>
+    <div>
+      <h2 class="footer-title">Navegue</h2>
+      <ul class="footer-links">
+        <li><a href="/sobre">Sobre nós</a></li>
+        <li><a href="/cardapio">Cardápio</a></li>
+        <li><a href="/pacotes">Pacotes para grupos</a></li>
+        <li><a href="/acervo-jogos">Locação de jogos</a></li>
+        <li><a href="/contato#faq">Dúvidas frequentes</a></li>
+        <% if (site.delivery_url) { %><li><a href="<%= site.delivery_url %>" target="_blank" rel="noopener">Delivery</a></li><% } %>
+      </ul>
+      <ul class="social">
+        <% if (site.instagram) { %><li><a href="<%= site.instagram %>" target="_blank" rel="noopener">Instagram</a></li><% } %>
+        <% if (site.facebook) { %><li><a href="<%= site.facebook %>" target="_blank" rel="noopener">Facebook</a></li><% } %>
+        <% if (site.youtube) { %><li><a href="<%= site.youtube %>" target="_blank" rel="noopener">YouTube</a></li><% } %>
+        <% if (site.tiktok) { %><li><a href="<%= site.tiktok %>" target="_blank" rel="noopener">TikTok</a></li><% } %>
+      </ul>
+    </div>
+  </div>
+  <div class="site-footer__bottom container">
+    <p>© <%= new Date().getFullYear() %> <%= site.site_name %>. <%= site.company_name %><% if (site.cnpj) { %> · CNPJ <%= site.cnpj %><% } %></p>
+    <a class="footer-wordmark" href="#top" aria-label="Voltar ao topo">↑ topo</a>
+  </div>
+</footer>
+<% if (site.whatsappUrl) { %>
+<a class="wa-float" href="<%= site.whatsappUrl %>" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5l-.6-.4z"/></svg>
+</a>
+<% } %>
+<script src="/vendor/gsap/gsap.min.js" defer></script>
+<script src="/vendor/gsap/ScrollTrigger.min.js" defer></script>
+<script src="/vendor/lenis/lenis.min.js" defer></script>
+<script src="/js/site.js?v=<%= locals.assetVersion || 1 %>" defer></script>
+</body>
+</html>

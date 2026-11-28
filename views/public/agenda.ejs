@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<body class="page-inner" id="top">
+<%- include('partials/header', { solidHeader: !(page && page.hero_image) }) %>
+<main id="conteudo">
+  <%- include('partials/page-hero', {
+    heroTitle: (page && page.title) || 'Agenda',
+    heroSubtitle: (page && page.subtitle) || 'Trivia, Dojo do Tabuleiro, promoções e eventos especiais toda semana.',
+    heroImage: page && page.hero_image, heroEyebrow: '予定 · Yotei' }) %>
+
+  <div class="container agenda">
+    <% events.forEach((e, i) => { %>
+      <article class="agenda-card<%= i % 2 ? ' agenda-card--flip' : '' %>">
+        <% if (e.image) { %><div class="agenda-card__media mask" data-clip-reveal><img src="<%= e.image %>" alt="" loading="lazy" data-parallax="0.1"></div><% } %>
+        <div class="agenda-card__body">
+          <p class="eyebrow" data-reveal><%= e.schedule_label %></p>
+          <h2 class="display display--md" data-reveal><%= e.title %></h2>
+          <% (e.description || '').split(/\n\s*\n/).filter(Boolean).forEach(p => { %><p data-reveal><%= p %></p><% }) %>
+          <% if (e.cta_label && e.cta_url) { %><a class="btn btn--ink" href="<%= e.cta_url %>" data-reveal <% if (/^https?:/.test(e.cta_url)) { %>target="_blank" rel="noopener"<% } %>><%= e.cta_label %> <span aria-hidden="true">→</span></a><% } %>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+
+  <% if (page && page.content) { %><article class="container prose"><%- page.content %></article><% } %>
+</main>
+<%- include('partials/footer') %>

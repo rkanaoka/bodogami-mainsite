@@ -1,0 +1,38 @@
+<%
+  const solid = typeof solidHeader !== 'undefined' && solidHeader;
+  const navItems = [
+    { href: '/cardapio', label: 'Cardápio' },
+    { href: '/agenda', label: 'Agenda' },
+    ...menuPages.filter(p => !['cardapio','agenda','contato'].includes(p.slug)).map(p => ({ href: '/' + p.slug, label: p.title })),
+    { href: '/blog', label: 'Blog' },
+    { href: '/contato', label: 'Contato' },
+  ];
+%>
+<a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+<header class="site-header<%= solid ? ' is-solid' : '' %>" data-header>
+  <div class="site-header__inner">
+    <a class="brand" href="/" aria-label="<%= site.site_name %> — página inicial">
+      <img src="/img/logo.webp" alt="<%= site.site_name %>" width="180" height="51">
+    </a>
+    <nav class="main-nav" aria-label="Principal">
+      <ul>
+        <% navItems.forEach(i => { %>
+          <li><a href="<%= i.href %>"<% if (path === i.href) { %> aria-current="page"<% } %>><%= i.label %></a></li>
+        <% }) %>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <% if (site.reservation_url) { %><a class="btn btn--small btn--red" href="<%= site.reservation_url %>" target="_blank" rel="noopener">Reservar mesa</a><% } %>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-menu-toggle>
+        <span class="menu-toggle__bars" aria-hidden="true"></span><span class="sr-only">Menu</span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobile-nav" hidden>
+    <ul>
+      <li><a href="/">Início</a></li>
+      <% navItems.forEach(i => { %><li><a href="<%= i.href %>"><%= i.label %></a></li><% }) %>
+    </ul>
+    <p class="mobile-nav__meta"><%= site.address %><br><%= site.phone %></p>
+  </div>
+</header>

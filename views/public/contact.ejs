@@ -1,0 +1,61 @@
+<%- include('partials/head') %>
+<body class="page-inner" id="top">
+<%- include('partials/header', { solidHeader: !(page && page.hero_image) }) %>
+<main id="conteudo">
+  <%- include('partials/page-hero', {
+    heroTitle: (page && page.title) || 'Contato',
+    heroSubtitle: (page && page.subtitle) || 'Reservas, dúvidas, eventos e parcerias.',
+    heroImage: page && page.hero_image, heroEyebrow: 'お問い合わせ · Otoiawase' }) %>
+
+  <div class="container contact-grid">
+    <div class="prose prose--flush">
+      <% if (page && page.content) { %><%- page.content %><% } %>
+    </div>
+
+    <form class="contact-form" id="formulario" method="post" action="/contato#formulario" novalidate>
+      <h2 class="display display--sm">Envie uma mensagem</h2>
+      <% if (sent) { %>
+        <div class="notice notice--ok" role="status">Mensagem enviada! Responderemos o quanto antes. ありがとう!</div>
+      <% } %>
+      <% if (errors.length) { %>
+        <div class="notice notice--error" role="alert"><% errors.forEach(e => { %><p><%= e %></p><% }) %></div>
+      <% } %>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <div class="hp" aria-hidden="true"><label>Não preencha <input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <label class="field"><span>Nome *</span><input name="name" required autocomplete="name" value="<%= form.name || '' %>"></label>
+      <div class="field-row">
+        <label class="field"><span>E-mail *</span><input type="email" name="email" required autocomplete="email" value="<%= form.email || '' %>"></label>
+        <label class="field"><span>Telefone</span><input type="tel" name="phone" autocomplete="tel" value="<%= form.phone || '' %>"></label>
+      </div>
+      <label class="field"><span>Assunto</span>
+        <select name="subject">
+          <% ['Dúvida geral', 'Reserva / grupos', 'Eventos e pacotes', 'Locação de jogos', 'Parcerias', 'Trabalhe conosco', 'Outro'].forEach(o => { %>
+            <option<%= form.subject === o ? ' selected' : '' %>><%= o %></option>
+          <% }) %>
+        </select>
+      </label>
+      <label class="field"><span>Mensagem *</span><textarea name="message" rows="6" required><%= form.message || '' %></textarea></label>
+      <button class="btn btn--red" type="submit">Enviar mensagem <span aria-hidden="true">→</span></button>
+    </form>
+  </div>
+
+  <% if (faqs.length) { %>
+  <section class="container faq" id="faq">
+    <p class="eyebrow">FAQ</p>
+    <h2 class="display display--md">Perguntas frequentes</h2>
+    <div class="faq__list">
+      <% faqs.forEach(f => { %>
+        <details class="faq__item">
+          <summary><%= f.question %></summary>
+          <div class="faq__answer prose prose--flush"><%- f.answer %></div>
+        </details>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (site.maps_embed) { %>
+    <iframe class="contact-map" src="<%= site.maps_embed %>" title="Mapa — <%= site.address %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

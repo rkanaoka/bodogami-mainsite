@@ -1,0 +1,17 @@
+<%- include('partials/top') %>
+<article class="panel message">
+  <dl class="meta">
+    <div><dt>Nome</dt><dd><%= m.name %></dd></div>
+    <div><dt>E-mail</dt><dd><a href="mailto:<%= m.email %>?subject=Re: <%= encodeURIComponent(m.subject || 'Contato Bodogami') %>"><%= m.email %></a></dd></div>
+    <% if (m.phone) { %><div><dt>Telefone</dt><dd><a href="https://wa.me/55<%= m.phone.replace(/\D/g, '').replace(/^55/, '') %>" target="_blank" rel="noopener"><%= m.phone %></a></dd></div><% } %>
+    <div><dt>Assunto</dt><dd><%= m.subject || '—' %></dd></div>
+    <div><dt>Recebida</dt><dd><%= new Date(m.created_at).toLocaleString('pt-BR') %></dd></div>
+  </dl>
+  <div class="message__body"><%= m.message %></div>
+  <div class="btn-row">
+    <a class="btn btn--primary" href="mailto:<%= m.email %>?subject=Re: <%= encodeURIComponent(m.subject || 'Contato Bodogami') %>">Responder por e-mail</a>
+    <a class="btn btn--ghost" href="/admin/messages">← Voltar</a>
+    <form method="post" action="/admin/messages/<%= m.id %>/delete" data-confirm="Excluir esta mensagem?"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn--danger" type="submit">Excluir</button></form>
+  </div>
+</article>
+<%- include('partials/bottom') %>
