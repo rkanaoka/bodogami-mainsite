@@ -72,6 +72,12 @@ env:
 check-env:
 	@test -f .env || { echo "✗  .env não encontrado. Rode 'make env' primeiro."; exit 1; }
 	@! grep -q '__GERAR__' .env || { echo "✗  Há valores __GERAR__ no .env."; exit 1; }
+	@for key in SESSION_SECRET DB_NAME DB_USER DB_PASSWORD DB_ROOT_PASSWORD; do \
+	  val=$$(grep -E "^$$key *=" .env | tail -1 | cut -d= -f2- | tr -d "\"' "); \
+	  test -n "$$val" || { echo "✗  $$key não está definido no .env (gere senhas com: openssl rand -hex 32)."; exit 1; }; \
+	done
+	@! grep -qE '^DB_USER *= *"?root"?$$' .env || { echo "✗  DB_USER não pode ser 'root' (a imagem do MySQL cria esse usuário à parte)."; exit 1; }
+	@test $$(grep -E '^SESSION_SECRET *=' .env | tail -1 | cut -d= -f2- | tr -d "\"' " | wc -c) -gt 32 || { echo "✗  SESSION_SECRET precisa ter pelo menos 32 caracteres."; exit 1; }
 
 init: env
 	@$(MAKE) --no-print-directory check-env
