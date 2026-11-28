@@ -1,0 +1,16 @@
+node_modules
+.git
+.github
+.env
+.env.*
+!.env.example
+!.env.prod.example
+.deploy.env
+backups
+tmp
+*.log
+.DS_Store
+# Uploads enviados pelo painel ficam no volume, não na imagem
+public/uploads/*
+!public/uploads/seed
+!public/uploads/wp
